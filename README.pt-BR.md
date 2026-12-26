@@ -80,7 +80,7 @@ processador com e sem o arquivo.
 3. Ligue o servidor. Ele mostra uma linha para cada script:
 
    ```
-   [Pawn Kernel] 13 functions (13 optimized), 8 KB in 5 ms
+   [Pawn Kernel] 13 functions (13 optimized), 12 KB in 4 ms
    ```
 
 O servidor não espera o código compilado. O interpretador roda os scripts até ele ficar

@@ -79,7 +79,7 @@ without the file.
 3. Start the server. It prints a line for each script:
 
    ```
-   [Pawn Kernel] 13 functions (13 optimized), 8 KB in 5 ms
+   [Pawn Kernel] 13 functions (13 optimized), 12 KB in 4 ms
    ```
 
 The server does not wait for the compiled code. The interpreter runs the scripts until
