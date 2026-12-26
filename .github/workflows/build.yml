@@ -1,0 +1,87 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the format
+        run: cargo fmt --check
+
+      - name: Lint
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build
+        run: cargo build --locked --release
+
+      - name: Pack
+        run: |
+          New-Item -ItemType Directory package/licenses | Out-Null
+          Copy-Item target/release/pawn_kernel.dll package/PawnKernel.dll
+          Copy-Item LICENSE package
+          $crates = (cargo metadata --locked --format-version 1 --filter-platform x86_64-pc-windows-msvc | ConvertFrom-Json).packages
+          foreach ($crate in $crates | Where-Object source) {
+            Get-ChildItem (Split-Path $crate.manifest_path) -Filter LICENSE* | ForEach-Object {
+              Copy-Item $_.FullName "package/licenses/$($crate.name)-$($_.Name)"
+            }
+          }
+          Compress-Archive package/* pawn-kernel-windows-x64.zip
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: pawn-kernel-windows-x64
+          path: pawn-kernel-windows-x64.zip
+
+  linux:
+    runs-on: ubuntu-latest
+    container: ubuntu:20.04
+    steps:
+      - name: Install the tools
+        run: |
+          apt-get update
+          apt-get install --yes ca-certificates curl gcc git jq libc6-dev zip
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --component clippy
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - uses: actions/checkout@v4
+
+      - name: Lint
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build
+        run: cargo build --locked --release
+
+      - name: Pack
+        run: |
+          mkdir -p package/licenses
+          cp target/release/libpawn_kernel.so package/PawnKernel.so
+          cp LICENSE package
+          cargo metadata --locked --format-version 1 --filter-platform x86_64-unknown-linux-gnu > crates.json
+          jq -r '.packages[] | select(.source) | .name + " " + .manifest_path' crates.json |
+            while read -r name manifest; do
+              find "$(dirname "$manifest")" -maxdepth 1 -name "LICENSE*" |
+                while read -r license; do
+                  cp "$license" "package/licenses/$name-$(basename "$license")"
+                done
+            done
+          cd package
+          zip -r ../pawn-kernel-linux-x64.zip .
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: pawn-kernel-linux-x64
+          path: pawn-kernel-linux-x64.zip
