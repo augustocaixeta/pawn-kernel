@@ -33,20 +33,18 @@ player mistypes it:
 
 ```pawn
 public OnPlayerCommandText(playerid, cmdtext[]) {
-    new command = suggestCommand(cmdtext);
+    new const command = suggestCommand(cmdtext);
     if (command == -1) {
         return 0;
     }
-    new message[64];
-    format(message, sizeof(message), "Unknown command. Did you mean %s?", COMMANDS[command]);
-    SendClientMessage(playerid, -1, message);
+    SendClientMessage(playerid, -1, "Unknown command. Did you mean %s?", COMMANDS[command]);
     return 1;
 }
 ```
 
 `suggestCommand` compares the text with 40 commands, letter by letter. That is the work
-of the script, and goes from 413 to 6.6 µs. `format` and `SendClientMessage` are natives:
-the server does that work, in the same time as before.
+of the script, and goes from 413 to 6.6 µs. `SendClientMessage` is a native: the server
+does that work, in the same time as before.
 
 | In your script                                                      | With Pawn Kernel                            |
 | ------------------------------------------------------------------- | ------------------------------------------- |

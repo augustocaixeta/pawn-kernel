@@ -34,20 +34,18 @@ errado:
 
 ```pawn
 public OnPlayerCommandText(playerid, cmdtext[]) {
-    new command = suggestCommand(cmdtext);
+    new const command = suggestCommand(cmdtext);
     if (command == -1) {
         return 0;
     }
-    new message[64];
-    format(message, sizeof(message), "Unknown command. Did you mean %s?", COMMANDS[command]);
-    SendClientMessage(playerid, -1, message);
+    SendClientMessage(playerid, -1, "Unknown command. Did you mean %s?", COMMANDS[command]);
     return 1;
 }
 ```
 
 A `suggestCommand` compara o texto com 40 comandos, letra por letra. Esse trabalho é do
-script, e cai de 413 para 6,6 µs. A `format` e a `SendClientMessage` são natives: quem
-trabalha é o servidor, no mesmo tempo de antes.
+script, e cai de 413 para 6,6 µs. A `SendClientMessage` é uma native: quem trabalha é o
+servidor, no mesmo tempo de antes.
 
 | No seu script                                                     | Com o Pawn Kernel                            |
 | ----------------------------------------------------------------- | -------------------------------------------- |

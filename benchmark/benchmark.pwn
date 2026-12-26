@@ -19,7 +19,7 @@ forward formatTexts();
 forward showTimes();
 forward runTasks();
 
-new const TASKS[][] = {
+static const TASKS[][] = {
     "findPrimes",
     "rotatePoints",
     "solveHanoi",
@@ -27,7 +27,7 @@ new const TASKS[][] = {
     "formatTexts"
 };
 
-new const LABELS[][] = {
+static const LABELS[][] = {
     "Primes up to 50,000",
     "10,000 points rotated",
     "Tower of Hanoi with 15 discs",
@@ -35,7 +35,7 @@ new const LABELS[][] = {
     "100 texts with format"
 };
 
-new const COMMANDS[][COMMAND_SIZE] = {
+static const COMMANDS[][COMMAND_SIZE] = {
     "/accept", "/admins", "/animations", "/balance", "/buy",
     "/call", "/cancel", "/clothes", "/decline", "/deposit",
     "/describe", "/doors", "/drop", "/engine", "/exit",
@@ -46,15 +46,15 @@ new const COMMANDS[][COMMAND_SIZE] = {
     "/time", "/transfer", "/trunk", "/vehicle", "/withdraw"
 };
 
-new bool:composite[PRIME_LIMIT];
-new Float:points[POINT_COUNT][2];
-new Float:firstTimes[sizeof(TASKS)];
+static bool:composite[PRIME_LIMIT];
+static Float:points[POINT_COUNT][2];
+static Float:firstTimes[sizeof (TASKS)];
 
 public findPrimes() {
-    for (new i = 0; i < PRIME_LIMIT; i++) {
+    for (new i; i < PRIME_LIMIT; ++i) {
         composite[i] = false;
     }
-    for (new i = 2; i * i < PRIME_LIMIT; i++) {
+    for (new i = 2; i * i < PRIME_LIMIT; ++i) {
         if (composite[i]) {
             continue;
         }
@@ -65,11 +65,11 @@ public findPrimes() {
 }
 
 public rotatePoints() {
-    new Float:sine = floatsin(1.0, degrees);
-    new Float:cosine = floatcos(1.0, degrees);
-    for (new i = 0; i < POINT_COUNT; i++) {
-        new Float:x = points[i][0];
-        new Float:y = points[i][1];
+    new const Float:sine = floatsin(1.0, degrees);
+    new const Float:cosine = floatcos(1.0, degrees);
+    for (new i; i < POINT_COUNT; ++i) {
+        new const Float:x = points[i][0];
+        new const Float:y = points[i][1];
         points[i][0] = x * cosine - y * sine;
         points[i][1] = x * sine + y * cosine;
     }
@@ -88,14 +88,14 @@ public solveHanoi() {
 
 levenshtein(const typed[], const command[]) {
     new row[COMMAND_SIZE];
-    for (new i = 0; i < COMMAND_SIZE; i++) {
+    for (new i; i < COMMAND_SIZE; ++i) {
         row[i] = i;
     }
-    for (new i = 0; typed[i] > ' '; i++) {
+    for (new i; typed[i] > ' '; ++i) {
         new diagonal = i;
         row[0] = i + 1;
-        for (new j = 0; command[j] != EOS; j++) {
-            new replaced = diagonal + _:(typed[i] != command[j]);
+        for (new j; command[j] != EOS; ++j) {
+            new const replaced = diagonal + _:(typed[i] != command[j]);
             diagonal = row[j + 1];
             row[j + 1] = min(replaced, min(row[j], diagonal) + 1);
         }
@@ -106,8 +106,8 @@ levenshtein(const typed[], const command[]) {
 suggestCommand(const typed[]) {
     new best = -1;
     new fewest = MAX_TYPOS + 1;
-    for (new i = 0; i < sizeof(COMMANDS); i++) {
-        new typos = levenshtein(typed, COMMANDS[i]);
+    for (new i; i < sizeof (COMMANDS); ++i) {
+        new const typos = levenshtein(typed, COMMANDS[i]);
         if (typos < fewest) {
             fewest = typos;
             best = i;
@@ -122,28 +122,28 @@ public findCommand() {
 
 public formatTexts() {
     new text[64];
-    for (new i = 0; i < TEXT_COUNT; i++) {
-        format(text, sizeof(text), "Text %d of %d", i + 1, TEXT_COUNT);
+    for (new i; i < TEXT_COUNT; ++i) {
+        format(text, sizeof (text), "Text %d of %d", i + 1, TEXT_COUNT);
     }
 }
 
 Float:averageMicroseconds(const task[]) {
-    new calls = 0;
-    new elapsed = 0;
-    new start = GetTickCount();
+    new calls;
+    new elapsed;
+    new const start = GetTickCount();
     while (elapsed < SAMPLE_MS) {
         CallLocalFunction(task);
         elapsed = GetTickCount() - start;
-        calls++;
+        ++calls;
     }
     return float(elapsed) * 1000.0 / float(calls);
 }
 
 main() {
-    for (new i = 0; i < POINT_COUNT; i++) {
+    for (new i; i < POINT_COUNT; ++i) {
         points[i][0] = float(i);
     }
-    for (new i = 0; i < sizeof(TASKS); i++) {
+    for (new i; i < sizeof (TASKS); ++i) {
         firstTimes[i] = averageMicroseconds(TASKS[i]);
     }
     SetTimer("showTimes", WARMUP_MS, false);
@@ -151,9 +151,9 @@ main() {
 
 public showTimes() {
     print("   At first          Now");
-    for (new i = 0; i < sizeof(TASKS); i++) {
-        new Float:first = firstTimes[i];
-        new Float:now = averageMicroseconds(TASKS[i]);
+    for (new i; i < sizeof (TASKS); ++i) {
+        new const Float:first = firstTimes[i];
+        new const Float:now = averageMicroseconds(TASKS[i]);
         printf("%8.1f us  %8.1f us  %5.1fx  %s", first, now, first / now, LABELS[i]);
     }
     print("Repeating them 30 times a second.");
@@ -161,18 +161,16 @@ public showTimes() {
 }
 
 public runTasks() {
-    for (new i = 0; i < sizeof(TASKS); i++) {
+    for (new i; i < sizeof (TASKS); ++i) {
         CallLocalFunction(TASKS[i]);
     }
 }
 
 public OnPlayerCommandText(playerid, cmdtext[]) {
-    new command = suggestCommand(cmdtext);
+    new const command = suggestCommand(cmdtext);
     if (command == -1) {
         return 0;
     }
-    new message[64];
-    format(message, sizeof(message), "Unknown command. Did you mean %s?", COMMANDS[command]);
-    SendClientMessage(playerid, -1, message);
+    SendClientMessage(playerid, -1, "Unknown command. Did you mean %s?", COMMANDS[command]);
     return 1;
 }
